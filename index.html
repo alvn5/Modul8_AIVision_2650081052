@@ -27,20 +27,28 @@
     document.getElementById("hasil").textContent = teks;
   }
 
-  async function init() {
-    const tombol = document.getElementById("mulai");
+    async function init() {
+    const tombol = document.getElementById("btnStart");
     tombol.disabled = true;
     try {
-      tampil("Memuat model...");
-      model = await tmImage.load(URL_MODEL + "model.json", URL_MODEL + "metadata.json");
-      webcam = new tmImage.Webcam(224, 224, false);
-      await webcam.setup({ facingMode: "environment" }); // kamera belakang
+      if (!webcam) {
+        tampil("Memuat model...");
+        model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+        const kamera = new tmImage.Webcam(224, 224, false);
+        await kamera.setup({ facingMode: "environment" });
+        kamera.webcam.muted = true;
+        webcam = kamera;
+      }
       await webcam.play();
       document.getElementById("webcam-container").appendChild(webcam.canvas);
       loop();
     } catch (e) {
-      tampil("Gagal: " + e.name + " - " + e.message);
       tombol.disabled = false;
+      if (webcam && e.name === "NotAllowedError") {
+        tampil("Kamera siap. Tekan 'Mulai kamera' sekali lagi.");
+      } else {
+        tampil("Gagal: " + e.name + " - " + e.message);
+      }
     }
   }
 
