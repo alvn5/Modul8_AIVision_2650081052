@@ -34,8 +34,8 @@
       if (!webcam) {
         tampil("Memuat model...");
         model = await tmImage.load(URL_MODEL + "model.json", URL_MODEL + "metadata.json");
-        const kamera = new tmImage.Webcam(224, 224, false);
-        await kamera.setup({ facingMode: "environment" });
+        const kamera = new tmImage.Webcam(224, 224, true);
+        await kamera.setup({ facingMode: "user" });
         kamera.webcam.muted = true;
         webcam = kamera;
       }
