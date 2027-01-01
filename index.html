@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alvin SM Sihombing - 2650081052</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; text-align: center; margin: 12px; }
+  button { font-size: 18px; padding: 10px 28px; }
+  canvas { max-width: 100%; margin-top: 10px; }
+  #hasil { font-size: 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<button type="button" id="mulai" onclick="init()">Start</button>
+<div id="webcam-container"></div>
+<div id="hasil">Tekan Start</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script>
+   const URL_MODEL = "https://teachablemachine.withgoogle.com/models/gT7SYtXUe/";
+  let model, webcam;
+
+  function tampil(teks) {
+    document.getElementById("hasil").textContent = teks;
+  }
+
+  async function init() {
+    const tombol = document.getElementById("mulai");
+    tombol.disabled = true;
+    try {
+      tampil("Memuat model...");
+      model = await tmImage.load(URL_MODEL + "model.json", URL_MODEL + "metadata.json");
+      webcam = new tmImage.Webcam(224, 224, false);
+      await webcam.setup({ facingMode: "environment" }); // kamera belakang
+      await webcam.play();
+      document.getElementById("webcam-container").appendChild(webcam.canvas);
+      loop();
+    } catch (e) {
+      tampil("Gagal: " + e.name + " - " + e.message);
+      tombol.disabled = false;
+    }
+  }
+
+  async function loop() {
+    webcam.update();
+    const hasil = await model.predict(webcam.canvas);
+    const terbaik = hasil.reduce((a, b) => (b.probability > a.probability ? b : a));
+    const teks = terbaik.className + "," + terbaik.probability.toFixed(4);
+    tampil(teks);
+    if (window.AppInventor) window.AppInventor.setWebViewString(teks);
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
