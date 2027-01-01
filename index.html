@@ -28,12 +28,12 @@
   }
 
     async function init() {
-    const tombol = document.getElementById("btnStart");
+    const tombol = document.getElementById("mulai");
     tombol.disabled = true;
     try {
       if (!webcam) {
         tampil("Memuat model...");
-        model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+        model = await tmImage.load(URL_MODEL + "model.json", URL_MODEL + "metadata.json");
         const kamera = new tmImage.Webcam(224, 224, false);
         await kamera.setup({ facingMode: "environment" });
         kamera.webcam.muted = true;
@@ -45,7 +45,7 @@
     } catch (e) {
       tombol.disabled = false;
       if (webcam && e.name === "NotAllowedError") {
-        tampil("Kamera siap. Tekan 'Mulai kamera' sekali lagi.");
+        tampil("Kamera siap. Tekan Start sekali lagi.");
       } else {
         tampil("Gagal: " + e.name + " - " + e.message);
       }
